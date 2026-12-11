@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harmful Science</title>
+<style>
+:root{color-scheme:light;--ink:#202630;--muted:#68717b;--line:#e4e7eb;--active:#173b64}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:36px 24px 48px}
+h1{font:700 clamp(2rem,5vw,3rem)/1.15 Georgia,serif;letter-spacing:-.04em;margin:0 0 22px}
+ .context{font-size:13px;color:var(--muted);margin:-15px 0 17px}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+button,input{font:inherit;color:inherit;background:#fff;border:1px solid #cdd3db;border-radius:5px}
+button{font-size:14px;padding:6px 10px;cursor:pointer}
+button span{color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}
+button[aria-pressed=true]{background:var(--active);border-color:var(--active);color:white}
+button[aria-pressed=true] span{color:#e3ebf4}
+input{width:100%;padding:8px 11px;margin:0 0 18px}
+.section{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:7px}
+h2{font-size:17px;margin:0} #count,#empty{font-size:14px;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0}
+.case{padding:12px 0;border-bottom:1px solid var(--line);scroll-margin-top:15px}
+.claim{font-weight:550}
+.year{font-weight:400;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+a{color:var(--active);text-decoration:none}a:hover,a:focus-visible{text-decoration:underline}
+:focus-visible{outline:2px solid #1e6db4;outline-offset:3px}
+@media(max-width:640px){main{padding:24px 16px 32px}h1{margin-bottom:17px}button{padding:5px 8px}.case{padding:11px 0}}
+</style>
+</head><body><main>
+<h1>Harmful Science</h1>
+<nav id="categories" aria-label="Research fields">__CATEGORIES__</nav>
+<input id="query" type="search" placeholder="Search claims…" aria-label="Search claims">
+<div class="section"><h2 id="heading">Top Cases</h2><span id="count" aria-live="polite">__COUNT__ entries</span></div>
+<ul id="claims">__CLAIMS__</ul>
+<p id="empty" hidden>No matching entries.</p>
+</main><script>
+const buttons=[...document.querySelectorAll('#categories button')];
+const cases=[...document.querySelectorAll('.case')];
+const q=document.getElementById('query');let active='Top';
+const norm=s=>s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'');
+function update(){const terms=norm(q.value.trim()).split(/\s+/).filter(Boolean);let count=0;
+for(const c of cases){const show=(active==='All'||(active==='Top'&&c.dataset.featured==='1')||c.dataset.category===active)&&terms.every(t=>norm(c.querySelector('.claim').textContent).includes(t));c.hidden=!show;if(show)count++;}
+buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===active)));
+document.getElementById('heading').textContent=active==='Top'?'Top Cases':active==='All'?'Recorded claims & findings':active;
+document.getElementById('count').textContent=count+' '+(count===1?'entry':'entries');
+document.getElementById('empty').hidden=count!==0;}
+buttons.forEach(b=>b.addEventListener('click',()=>{active=b.dataset.category;update()}));
+q.addEventListener('input',update);
+function reveal(){const c=cases.find(e=>e.id===location.hash.slice(1));if(c){active='All';q.value='';update();c.scrollIntoView()}}
+window.addEventListener('hashchange',reveal);update();if(location.hash)reveal();
+</script></body></html>
